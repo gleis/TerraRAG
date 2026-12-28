@@ -79,8 +79,9 @@ try {
   writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify(lock))
   rmSync(path.join(root, 'cache'), { recursive: true, force: true })
   rmSync(path.join(root, 'node_modules'), { recursive: true, force: true })
+  rmSync(path.join(root, 'prepared.txt'))
   run(['ci', '--fetch-retries=0'], false)
-  assert(!existsSync(path.join(root, 'node_modules/is-number/index.js')))
+  assert(!existsSync(path.join(root, 'prepared.txt')))
   console.log('Patched npm install, pack, diff, workspace, lifecycle, lock and integrity controls passed')
 } finally {
   rmSync(root, { recursive: true, force: true })
