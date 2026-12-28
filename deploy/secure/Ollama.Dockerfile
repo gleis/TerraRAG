@@ -5,7 +5,7 @@ RUN echo 'b9f5996f04445bee1509f6c08e827142d9e334dc9061b3642fd6c7705d71f5fa  /tmp
 COPY deploy/secure/ollama.go.mod ./go.mod
 COPY deploy/secure/ollama.go.sum ./go.sum
 RUN CGO_ENABLED=1 go build -mod=readonly -trimpath -buildmode=pie -ldflags='-X github.com/ollama/ollama/version.Version=0.40.15' -o /ollama .
-FROM ollama/ollama:0.40.15@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761 AS upstream
+FROM ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5 AS upstream
 FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc
 RUN apk upgrade --available --no-cache \
     && apk add --no-cache libstdc++=16.2.0-r2 libgomp=16.2.0-r2 libopenblas-0=0.3.34-r2 vulkan-loader-libs=1.4.368-r0
