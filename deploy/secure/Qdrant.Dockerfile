@@ -26,7 +26,7 @@ COPY deploy/secure/dashboard.package.json ./package.json
 COPY deploy/secure/dashboard.package-lock.json ./package-lock.json
 RUN npm ci --allow-remote=root && npm audit && npm run build-qdrant
 
-FROM rust:1.98.1-bookworm@sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e AS build
+FROM rust:1.100.1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake patch protobuf-compiler libprotobuf-dev libunwind-dev liblzma-dev && rm -rf /var/lib/apt/lists/*
 ADD https://codeload.github.com/qdrant/qdrant/tar.gz/222b2e44ab1c3f17e8246396ead6558e45041df7 /tmp/source.tar.gz
