@@ -32,6 +32,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 1
+    # These upstream payloads must match the separately pinned source rebuilds.
+    # Keep same-version digest refreshes; newer releases need coordinated pins.
+    # The image vulnerability scans continue to fail on every finding.
+    ignore:
+      - dependency-name: "ollama/ollama"
+        versions: ["> 0.40.15"]
+      - dependency-name: "qdrant/qdrant"
+        versions: ["> 1.20.0"]
     groups:
       container-patches:
         patterns: ["*"]
