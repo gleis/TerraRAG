@@ -1,6 +1,6 @@
 FROM node:24.22.2-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS npm-tool
 WORKDIR /opt/npm
-RUN apk upgrade --no-cache
+RUN apk upgrade --available --no-cache
 ADD https://registry.npmjs.org/npm/-/npm-12.2.2.tgz /tmp/npm.tgz
 RUN echo '2a09606d9c9a71fee31fe147b8d46a56e0b3422f15848d9aec9f3b231e3716c3d3b99a065a62175c6759b4150e03bf6fc0bf8825112a511573ba903b3ec41370  /tmp/npm.tgz' | sha512sum -c - \
     && tar -xzf /tmp/npm.tgz --strip-components=1 \
@@ -33,8 +33,9 @@ RUN readelf -dW target/release/qdrant | grep 'Shared library: \[libgcc_s.so.1\]'
 RUN cargo install --locked cargo-sbom --version 0.10.0 && cargo sbom > /qdrant.spdx.json
 
 FROM qdrant/qdrant:v1.20.0@sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2 AS upstream
-FROM cgr.dev/chainguard/wolfi-base@sha256:8509ee4351a2e501b7f98201f2e2642396e82020c61a589cacdcfe74b9de46c1
-RUN apk add --no-cache bash=5.3-r14 libstdc++=16.2.0-r2 libunwind=1.8.3-r7 xz=5.8.4-r1 tzdata=2026f-r0
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc
+RUN apk upgrade --available --no-cache \
+    && apk add --no-cache bash=5.3-r14 libstdc++=16.2.0-r2 libunwind=1.8.3-r7 xz=5.8.4-r1 tzdata=2026f-r0
 COPY --from=upstream /qdrant/config /qdrant/config
 COPY --from=upstream /qdrant/entrypoint.sh /qdrant/entrypoint.sh
 COPY --from=build /src/target/release/qdrant /qdrant/qdrant

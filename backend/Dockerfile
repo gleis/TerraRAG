@@ -1,6 +1,7 @@
-FROM cgr.dev/chainguard/wolfi-base@sha256:8509ee4351a2e501b7f98201f2e2642396e82020c61a589cacdcfe74b9de46c1 AS dependencies
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS dependencies
 
-RUN apk add --no-cache python-3.13=3.13.18_git20261030-r0 py3.13-pip=26.2.2-r2 \
+RUN apk upgrade --available --no-cache \
+    && apk add --no-cache python-3.13=3.13.18_git20261030-r0 py3.13-pip=26.2.2-r2 \
     && python3.13 -m venv /opt/venv
 ENV PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 WORKDIR /app
@@ -8,8 +9,9 @@ COPY requirements.lock ./
 RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock \
     && pip check && pip uninstall --yes pip
 
-FROM cgr.dev/chainguard/wolfi-base@sha256:8509ee4351a2e501b7f98201f2e2642396e82020c61a589cacdcfe74b9de46c1 AS runtime
-RUN apk add --no-cache python-3.13=3.13.18_git20261030-r0
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS runtime
+RUN apk upgrade --available --no-cache \
+    && apk add --no-cache python-3.13=3.13.18_git20261030-r0
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

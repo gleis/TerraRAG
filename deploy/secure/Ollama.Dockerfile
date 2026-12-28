@@ -6,8 +6,8 @@ COPY deploy/secure/ollama.go.mod ./go.mod
 COPY deploy/secure/ollama.go.sum ./go.sum
 RUN CGO_ENABLED=1 go build -mod=readonly -trimpath -buildmode=pie -ldflags='-X github.com/ollama/ollama/version.Version=0.40.15' -o /ollama .
 FROM ollama/ollama:0.40.15@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761 AS upstream
-FROM cgr.dev/chainguard/wolfi-base@sha256:8509ee4351a2e501b7f98201f2e2642396e82020c61a589cacdcfe74b9de46c1
-RUN apk upgrade --no-cache \
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc
+RUN apk upgrade --available --no-cache \
     && apk add --no-cache libstdc++=16.2.0-r2 libgomp=16.2.0-r2 libopenblas-0=0.3.34-r2 vulkan-loader-libs=1.4.368-r0
 # Preserve the complete upstream native backend tree, including CUDA/JIT headers.
 COPY --from=upstream /usr/lib/ollama /usr/lib/ollama

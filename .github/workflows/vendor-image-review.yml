@@ -2,7 +2,8 @@ name: Vendor image review
 on:
   workflow_dispatch:
   push:
-    branches: [maintenance/vendor-image-security, maintenance/wolfi-runtime]
+    branches: [main, maintenance/vendor-image-security, maintenance/wolfi-runtime]
+    paths: ["deploy/secure/**", "scripts/check-ollama-native.sh", ".github/workflows/vendor-image-review.yml"]
 concurrency:
   group: vendor-image-${{ github.ref }}
   cancel-in-progress: true
