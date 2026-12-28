@@ -28,9 +28,17 @@ RUN npm ci --allow-remote=root && npm audit && npm run build-qdrant
 
 FROM rust:1.98.1-bookworm@sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e AS build
 WORKDIR /src
-RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake protobuf-compiler libprotobuf-dev libunwind-dev liblzma-dev && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake patch protobuf-compiler libprotobuf-dev libunwind-dev liblzma-dev && rm -rf /var/lib/apt/lists/*
 ADD https://codeload.github.com/qdrant/qdrant/tar.gz/222b2e44ab1c3f17e8246396ead6558e45041df7 /tmp/source.tar.gz
 RUN echo 'd7d6c5b6197b63b24a89c753bb8ff2e3c9a67e5186087c2018c280b9d0398d80  /tmp/source.tar.gz' | sha256sum -c - && tar -xzf /tmp/source.tar.gz --strip-components=1
+# actix-web-extras enables unused HTTP cookies through its default features.
+# Keep its pinned source and disable that feature while updating JWT/RSA.
+ADD https://static.crates.io/crates/actix-web-extras/actix-web-extras-0.1.0.crate /tmp/actix-web-extras.crate
+RUN echo 'ef1dfa234e9b71ed142e54b26b4cc9e13ef4ac563cf1a2be810b0c3d057781ea  /tmp/actix-web-extras.crate' | sha256sum -c - \
+    && mkdir -p maintenance-vendor/actix-web-extras \
+    && tar -xzf /tmp/actix-web-extras.crate --strip-components=1 -C maintenance-vendor/actix-web-extras
+COPY deploy/secure/qdrant-dependencies.patch /tmp/qdrant-dependencies.patch
+RUN patch --fuzz=0 -p1 < /tmp/qdrant-dependencies.patch
 COPY deploy/secure/qdrant.Cargo.lock ./Cargo.lock
 ENV CARGO_BUILD_JOBS=2
 RUN test -f /usr/include/google/protobuf/timestamp.proto && cargo rustc --locked --release --features=stacktrace --bin qdrant -- -C link-arg=-llzma -C link-arg=-Wl,--push-state,--no-as-needed -C link-arg=-lgcc_s -C link-arg=-Wl,--pop-state
