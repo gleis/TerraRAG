@@ -1,0 +1,25 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -106 +106 @@
+-jsonwebtoken = { version = "11.0", default-features = false, features = ["rust_crypto"] }
++jsonwebtoken = { version = "12.0", default-features = false, features = ["rust_crypto"] }
+@@ -203 +203 @@
+-actix-web = { version = "4.13.0", features = ["rustls-0_23", "actix-tls"] }
++actix-web = { version = "4.25.1", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd", "http2", "unicode", "compat", "ws", "rustls-0_23", "actix-tls"] }
+@@ -327,0 +328,2 @@
++# Disable unused cookie support in this middleware dependency, too.
++actix-web-extras = { path = "maintenance-vendor/actix-web-extras" }
+--- a/src/common/auth/jwt_parser.rs
++++ b/src/common/auth/jwt_parser.rs
+@@ -18 +18,3 @@
+-        let key = DecodingKey::from_secret(secret.as_bytes());
++        // AuthKeys filters empty configured secrets before constructing a parser.
++        let key = DecodingKey::from_secret(secret.as_bytes())
++            .expect("JWT secret must be non-empty (validated by AuthKeys)");
+@@ -69 +71 @@
+-        let key = EncodingKey::from_secret("secret".as_ref());
++        let key = EncodingKey::from_secret("secret".as_ref()).expect("non-empty test secret");
+--- a/maintenance-vendor/actix-web-extras/Cargo.toml
++++ b/maintenance-vendor/actix-web-extras/Cargo.toml
+@@ -24,0 +25 @@
++default-features = false

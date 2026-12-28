@@ -23,6 +23,7 @@ jobs:
           python-version: '3.12'
       - run: pip install --require-hashes -r requirements-test.lock
       - run: pip install --no-deps -e .
+      - run: python -m pip check
       - run: pytest
       - run: pip install pip-audit
       - run: pip-audit -r requirements-test.lock --disable-pip --no-deps
