@@ -23,6 +23,7 @@ const run = (args, expectedSuccess = true) => {
   })
   if (expectedSuccess) assert.equal(result.status, 0, result.stdout + result.stderr)
   else assert.notEqual(result.status, 0, `Unexpected success: ${args.join(' ')}`)
+  return result
 }
 try {
   assert(!existsSync(path.join(path.dirname(path.dirname(cli)), 'node_modules/promzard')))
@@ -77,7 +78,9 @@ try {
   lock.packages['node_modules/is-number'].integrity = 'sha512-' + Buffer.alloc(64).toString('base64')
   writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify(lock))
   rmSync(path.join(root, 'cache'), { recursive: true, force: true })
+  rmSync(path.join(root, 'node_modules'), { recursive: true, force: true })
   run(['ci', '--fetch-retries=0'], false)
+  assert(!existsSync(path.join(root, 'node_modules/is-number/index.js')))
   console.log('Patched npm install, pack, diff, workspace, lifecycle, lock and integrity controls passed')
 } finally {
   rmSync(root, { recursive: true, force: true })
