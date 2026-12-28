@@ -9,7 +9,12 @@ RUN echo '2a09606d9c9a71fee31fe147b8d46a56e0b3422f15848d9aec9f3b231e3716c3d3b99a
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY web/build-tools/npm.package.json ./package.json
 COPY web/build-tools/npm.package-lock.json ./package-lock.json
-RUN node bin/npm-cli.js ci --omit=dev --ignore-scripts \
+COPY web/build-tools/patch-npm.mjs /tmp/patch-npm.mjs
+# Project initialization is excluded from this build-only tool. Its unused
+# init-package-json/promzard dependency has an unpatched advisory.
+RUN rm lib/commands/init.js \
+    && node bin/npm-cli.js ci --omit=dev --ignore-scripts \
+    && node /tmp/patch-npm.mjs /opt/npm \
     && ln -s /opt/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /opt/npm/bin/npx-cli.js /usr/local/bin/npx
 
